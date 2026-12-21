@@ -16,6 +16,12 @@ docker compose up -d
 
 API docs: http://localhost:8080/docs. Settings are listed in `.env.example`.
 
+## Live link
+
+API docs: https://tomato-live-lmmq.onrender.com/docs
+
+
+
 ## Required endpoints
 
 - `POST /api/orders` (with an `Idempotency-Key` header)
