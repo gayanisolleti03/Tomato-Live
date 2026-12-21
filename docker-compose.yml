@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: tomato
+      POSTGRES_USER: tomato
+      POSTGRES_PASSWORD: tomato   # local development only
+    ports:
+      - "5433:5432"               # 5433 avoids clashing with a PostgreSQL already on the laptop
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"

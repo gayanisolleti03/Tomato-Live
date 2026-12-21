@@ -5,6 +5,17 @@ Order dispatch and live tracking backend. Tomato does 50,000 orders a day in one
 See [ARCHITECTURE.md](ARCHITECTURE.md).
 
 
+## Setup
+
+Needs JDK 17 or newer and Docker.
+
+```bash
+docker compose up -d
+./mvnw spring-boot:run
+```
+
+API docs: http://localhost:8080/docs. Settings are listed in `.env.example`.
+
 ## Required endpoints
 
 - `POST /api/orders` (with an `Idempotency-Key` header)
