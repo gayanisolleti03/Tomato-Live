@@ -4,19 +4,6 @@ Order dispatch and live tracking backend. Tomato does 50,000 orders a day in one
 
 See [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Setup
-
-To be added with the code.
-
-`.env.example`: to be added. The deployment needs the payment webhook secret and the env flag that enables the eval hook.
-
-## Live link
-
-To be added. OpenAPI docs are at `/docs`.
-
-## Test logins
-
-To be added for the customer, restaurant, rider and admin roles.
 
 ## Required endpoints
 
