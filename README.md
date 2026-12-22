@@ -22,6 +22,19 @@ API docs: https://tomato-live-lmmq.onrender.com/docs
 
 
 
+## Authentication
+
+Four roles: `CUSTOMER`, `RESTAURANT`, `RIDER`, `ADMIN`. Tokens are JWTs sent as `Authorization: Bearer <token>`.
+
+- `POST /api/auth/register` creates a customer, restaurant or rider and returns a token. Admins cannot self-register.
+- `POST /api/auth/login` returns a token.
+- `GET /api/auth/me` returns the logged-in user.
+- The admin account is created at startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+- `POST /api/eval/actors` creates test riders, restaurants and customers with tokens. It exists only when `EVAL_HOOKS_ENABLED=true`.
+- Every error uses `{"error": {"code": "...", "message": "..."}}`.
+
+On the docs page, click **Authorize** and paste a token to try protected endpoints.
+
 ## Required endpoints
 
 - `POST /api/orders` (with an `Idempotency-Key` header)
@@ -39,7 +52,7 @@ API docs: https://tomato-live-lmmq.onrender.com/docs
 
 | Requirement | Status |
 |---|---|
-| M1 Auth and roles, validation, one error format | Not started |
+| M1 Auth and roles, validation, one error format | In progress |
 | M2 Order state machine, idempotent order creation | Not started |
 | M3 Rider locations, offline after 60 seconds | Not started |
 | M4 Dispatch with 30 second accept window | Not started |

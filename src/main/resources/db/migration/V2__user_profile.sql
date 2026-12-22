@@ -1,0 +1,5 @@
+ALTER TABLE users
+    ADD COLUMN name     VARCHAR(100),
+    ADD COLUMN capacity INTEGER CHECK (capacity > 0),
+    ADD COLUMN lat      DOUBLE PRECISION,
+    ADD COLUMN lng      DOUBLE PRECISION;
