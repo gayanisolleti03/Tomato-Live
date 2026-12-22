@@ -8,7 +8,10 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-/** Creates the admin account at startup from ADMIN_EMAIL and ADMIN_PASSWORD. */
+/**
+ * Keeps the admin account in step with ADMIN_EMAIL and ADMIN_PASSWORD on every start,
+ * so changing the password in the host settings really changes the login.
+ */
 @Component
 public class AdminSeeder implements ApplicationRunner {
 
@@ -27,11 +30,20 @@ public class AdminSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (email.isBlank() || password.isBlank() || users.existsByEmail(email)) {
+        if (email.isBlank() || password.isBlank()) {
             return;
         }
-        User admin = new User(Role.ADMIN, "Admin");
-        admin.setLogin(email, passwords.encode(password));
-        users.save(admin);
+        users.findByEmail(email).ifPresentOrElse(existing -> {
+            // Only ever touch an admin account; a customer who registered this email is left alone.
+            if (existing.getRole() == Role.ADMIN
+                    && !passwords.matches(password, existing.getPasswordHash())) {
+                existing.setLogin(email, passwords.encode(password));
+                users.save(existing);
+            }
+        }, () -> {
+            User admin = new User(Role.ADMIN, "Admin");
+            admin.setLogin(email, passwords.encode(password));
+            users.save(admin);
+        });
     }
 }
