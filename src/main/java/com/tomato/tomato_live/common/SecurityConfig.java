@@ -34,7 +34,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/docs", "/swagger-ui/**", "/v3/api-docs/**",
                                 "/actuator/health", "/error",
-                                "/api/auth/register", "/api/auth/login", "/api/eval/actors").permitAll()
+                                "/api/auth/register", "/api/auth/login", "/api/eval/actors",
+                                "/api/payments/webhook").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(unauthorized)
