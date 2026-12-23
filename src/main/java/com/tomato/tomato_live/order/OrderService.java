@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.tomato.tomato_live.auth.Role;
 import com.tomato.tomato_live.auth.UserRepository;
 import com.tomato.tomato_live.common.ApiException;
+import com.tomato.tomato_live.dispatch.DispatchQueue;
 
 @Service
 public class OrderService {
@@ -26,7 +27,10 @@ public class OrderService {
     private final OrderRepository orders;
     private final UserRepository users;
 
-    OrderService(OrderRepository orders, UserRepository users) {
+    private final DispatchQueue dispatch;
+
+    OrderService(OrderRepository orders, UserRepository users, DispatchQueue dispatch) {
+        this.dispatch = dispatch;
         this.orders = orders;
         this.users = users;
     }
@@ -104,6 +108,9 @@ public class OrderService {
         if (orders.moveStatus(orderId, from, to) == 0) {
             throw new ApiException(HttpStatus.CONFLICT, "ORDER_CHANGED",
                     "The order changed at the same time; read it again");
+        }
+        if (to == OrderStatus.READY) {
+            dispatch.enqueue(orderId); // the worker finds a rider; the request does not wait
         }
         return orders.findById(orderId).orElseThrow();
     }
