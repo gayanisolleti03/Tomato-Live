@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.*;
 
 import com.tomato.tomato_live.common.ApiException;
 
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
@@ -39,6 +42,10 @@ public class PaymentController {
     @SecurityRequirements
     @PostMapping("/api/payments/webhook")
     Map<String, Boolean> webhook(@RequestHeader(name = "X-Signature", required = false) String signature,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(
+                    mediaType = "application/json", schema = @Schema(type = "object"),
+                    examples = @ExampleObject("{\"id\":\"evt_1\",\"type\":\"payment.succeeded\","
+                            + "\"data\":{\"order_id\":\"00000000-0000-0000-0000-000000000000\",\"amount\":500}}")))
             @RequestBody byte[] body) {
         // The signature covers the exact bytes received, so check it before reading the JSON.
         if (!WebhookSignature.isValid(secret, signature, body, Instant.now().getEpochSecond())) {
