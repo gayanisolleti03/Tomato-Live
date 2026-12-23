@@ -32,6 +32,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // A stream's later internal dispatch was already checked when it was opened.
+                        .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ASYNC).permitAll()
                         .requestMatchers("/docs", "/swagger-ui/**", "/v3/api-docs/**",
                                 "/actuator/health", "/error",
                                 "/api/auth/register", "/api/auth/login", "/api/eval/actors",

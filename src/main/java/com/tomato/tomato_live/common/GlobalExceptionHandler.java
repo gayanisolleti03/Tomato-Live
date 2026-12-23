@@ -21,7 +21,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ApiError> handleApi(ApiException ex) {
-        return ResponseEntity.status(ex.getStatus()).body(ApiError.of(ex.getCode(), ex.getMessage()));
+        return ResponseEntity.status(ex.getStatus())
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON) // also for stream requests
+                .body(ApiError.of(ex.getCode(), ex.getMessage()));
     }
 
     /** Thrown by @PreAuthorize. Without this, the catch-all below would turn it into a 500. */

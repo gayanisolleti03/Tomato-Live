@@ -44,7 +44,7 @@ public class RiderLocations {
     public record Nearby(UUID riderId, double distanceKm) {
     }
 
-    record Position(double lat, double lng, long lastSeenMillis) {
+    public record Position(double lat, double lng, long lastSeenMillis) {
     }
 
     private final StringRedisTemplate redis;
@@ -59,7 +59,7 @@ public class RiderLocations {
     }
 
     /** Empty when the rider is offline. */
-    java.util.Optional<Position> position(UUID riderId) {
+    public java.util.Optional<Position> position(UUID riderId) {
         removeSilent();
         Double seen = redis.opsForZSet().score(SEEN, riderId.toString());
         List<Point> points = redis.opsForGeo().position(GEO, riderId.toString());

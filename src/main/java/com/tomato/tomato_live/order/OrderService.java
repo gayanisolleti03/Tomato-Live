@@ -90,6 +90,11 @@ public class OrderService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Order not found"));
     }
 
+    /** Used by tracking: throws 404 unless this user may see the order. */
+    public void requireAccess(UUID userId, Role role, UUID orderId) {
+        get(userId, role, orderId);
+    }
+
     @Transactional
     Order changeStatus(UUID userId, Role role, UUID orderId, OrderStatus to) {
         Order order = get(userId, role, orderId);

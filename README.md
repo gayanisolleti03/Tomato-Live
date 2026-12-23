@@ -63,3 +63,13 @@ On the docs page, click **Authorize** and paste a token to try protected endpoin
 | G2 Simulator: 200 orders, 100 moving riders | Not started |
 | Bonus: batching, surge-aware assignment, rate limiting | Not started |
 
+
+## Live tracking
+
+`GET /api/orders/:id/track` is a Server-Sent Events stream. Send `Authorization: Bearer <token>`.
+It emits an `update` event every second with `order_id`, `status`, `rider_id`, `rider_location` and `eta_seconds`,
+and closes when the order is delivered or cancelled.
+
+```bash
+curl -N -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/orders/$ORDER_ID/track
+```
