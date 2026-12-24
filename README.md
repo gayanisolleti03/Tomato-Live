@@ -73,3 +73,10 @@ and closes when the order is delivered or cancelled.
 ```bash
 curl -N -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/orders/$ORDER_ID/track
 ```
+
+## AI support
+
+`POST /api/support/ask` with `{"question": "why is it late?", "order_id": "..."}` (`order_id` is optional).
+The model reads the order through one tool that takes no arguments. Status and delay reason always come
+from the database, and a rule-based answer is used if no model is available.
+Operations staff can list late orders and their reasons at `GET /api/admin/delays`.

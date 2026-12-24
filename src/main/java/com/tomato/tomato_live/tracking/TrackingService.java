@@ -40,6 +40,15 @@ public class TrackingService {
         this.locations = locations;
     }
 
+    public record Live(Long etaSeconds, boolean riderOnline) {
+    }
+
+    /** The same ETA that tracking shows, for the support assistant. */
+    public Live live(UUID orderId) {
+        Update update = read(orderId);
+        return new Live(update.etaSeconds(), update.riderLocation() != null);
+    }
+
     /** The caller must already have checked that this user may see the order. */
     SseEmitter subscribe(UUID orderId) {
         var subscriber = new Subscriber(orderId, new SseEmitter(30 * 60 * 1000L));
