@@ -11,6 +11,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import com.tomato.tomato_live.common.ApiException;
+import com.tomato.tomato_live.common.RateLimiter;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -37,7 +38,11 @@ public class AuthController {
     private final PasswordEncoder passwords;
     private final TokenService tokens;
 
-    AuthController(UserRepository users, PasswordEncoder passwords, TokenService tokens) {
+    private final RateLimiter rateLimiter;
+
+    AuthController(UserRepository users, PasswordEncoder passwords, TokenService tokens,
+            RateLimiter rateLimiter) {
+        this.rateLimiter = rateLimiter;
         this.users = users;
         this.passwords = passwords;
         this.tokens = tokens;
@@ -71,6 +76,8 @@ public class AuthController {
 
     @PostMapping("/login")
     AuthResponse login(@Valid @RequestBody LoginRequest request) {
+        // Slows down password guessing against one account.
+        rateLimiter.check("login:" + request.email().toLowerCase(Locale.ROOT), 10);
         User user = users.findByEmail(request.email().toLowerCase(Locale.ROOT))
                 .filter(u -> passwords.matches(request.password(), u.getPasswordHash()))
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED,

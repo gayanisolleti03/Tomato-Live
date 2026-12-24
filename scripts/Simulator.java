@@ -10,11 +10,11 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * 200 orders and 100 moving riders against a running app.
+ * 300 orders and 100 moving riders against a running app.
  * Run: java scripts/Simulator.java [url]   (needs PAYMENT_WEBHOOK_SECRET and EVAL_HOOKS_ENABLED=true on the app)
  */
 public class Simulator {
-    static final int RIDERS = 100, ORDERS = 200, CAPACITY = 2;
+    static final int RIDERS = 100, ORDERS = 300, CAPACITY = 2;
     static final double LAT = 17.385, LNG = 78.4867;
     static final HttpClient HTTP = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
             .connectTimeout(Duration.ofSeconds(10)).build();

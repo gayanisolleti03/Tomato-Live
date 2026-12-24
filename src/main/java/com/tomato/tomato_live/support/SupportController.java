@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.tomato.tomato_live.auth.Role;
 import com.tomato.tomato_live.common.ApiException;
+import com.tomato.tomato_live.common.RateLimiter;
 import com.tomato.tomato_live.order.OrderService;
 
 import jakarta.validation.Valid;
@@ -30,7 +31,10 @@ public class SupportController {
     private final FactsReader facts;
     private final LlmClient llm;
 
-    SupportController(OrderService orders, FactsReader facts, LlmClient llm) {
+    private final RateLimiter rateLimiter;
+
+    SupportController(OrderService orders, FactsReader facts, LlmClient llm, RateLimiter rateLimiter) {
+        this.rateLimiter = rateLimiter;
         this.orders = orders;
         this.facts = facts;
         this.llm = llm;
@@ -40,6 +44,8 @@ public class SupportController {
     @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     Answer ask(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody Question request) {
         UUID userId = UUID.fromString(jwt.getSubject());
+        // Each model call costs money or free quota.
+        rateLimiter.check("support:" + userId, 10);
         UUID orderId = request.orderId() != null ? request.orderId()
                 : facts.latestOrderOf(userId).stream().findFirst().orElseThrow(() ->
                         new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "You have no orders yet"));
