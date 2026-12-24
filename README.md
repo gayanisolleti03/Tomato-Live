@@ -1,9 +1,14 @@
 # Tomato Live
 
-Order dispatch and live tracking backend. Tomato does 50,000 orders a day in one city. When food is ready, the nearest free rider must be assigned within seconds. No order may go to two riders, no rider may take more than they can carry, and customers must see the rider move live with an ETA.
+Order dispatch and live tracking backend. When food is ready, the nearest free rider is offered the order. No order goes to two riders, no rider takes more than they can carry, and the customer sees the rider move live with an ETA.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md).
+Java 17, Spring Boot, PostgreSQL, Redis. See [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## Live link
+
+API docs: https://tomato-live-lmmq.onrender.com/docs
+
+It runs on a free plan, so the first request after a quiet period can take a minute or more.
 
 ## Setup
 
@@ -14,69 +19,103 @@ docker compose up -d
 ./mvnw spring-boot:run
 ```
 
-API docs: http://localhost:8080/docs. Settings are listed in `.env.example`.
+On Windows use `.\mvnw.cmd`. API docs: http://localhost:8080/docs.
 
-## Live link
+Settings are environment variables, listed in `.env.example`. The app does not read a `.env` file by itself, so set them in the terminal or the host. For local testing set `EVAL_HOOKS_ENABLED=true` and `PAYMENT_WEBHOOK_SECRET`.
 
-API docs: https://tomato-live-lmmq.onrender.com/docs
+## Test logins
 
+Use `POST /api/auth/login`. These are public demo accounts.
 
+| Role | Email | Password |
+|---|---|---|
+| Customer | customer@demo.tomato.live | DemoPass123! |
+| Restaurant | restaurant@demo.tomato.live | DemoPass123! |
+| Rider | rider@demo.tomato.live | DemoPass123! |
 
-## Authentication
+`POST /api/eval/actors` also creates test users with tokens.
 
-Four roles: `CUSTOMER`, `RESTAURANT`, `RIDER`, `ADMIN`. Tokens are JWTs sent as `Authorization: Bearer <token>`.
+## Endpoints
 
-- `POST /api/auth/register` creates a customer, restaurant or rider and returns a token. Admins cannot self-register.
-- `POST /api/auth/login` returns a token.
-- `GET /api/auth/me` returns the logged-in user.
-- The admin account is created at startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
-- `POST /api/eval/actors` creates test riders, restaurants and customers with tokens. It exists only when `EVAL_HOOKS_ENABLED=true`.
-- Every error uses `{"error": {"code": "...", "message": "..."}}`.
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` | Accounts |
+| `POST /api/orders` | Create an order (`Idempotency-Key` header) |
+| `GET /api/orders/:id` | Read an order |
+| `POST /api/orders/:id/status` | Change status |
+| `GET /api/orders/:id/track` | Live updates (Server-Sent Events) |
+| `POST /api/riders/:id/location` | Rider position, every 5 seconds |
+| `GET /api/riders/:id/offers` | Open offers |
+| `POST /api/riders/:id/offers/:offerId/accept` | Accept within 30 seconds |
+| `POST /api/payments/webhook` | Signed payment event |
+| `POST /api/support/ask` | AI support |
+| `GET /api/admin/delays` | Late orders and reasons (admin) |
+| `POST /api/eval/actors` | Test users, only when `EVAL_HOOKS_ENABLED=true` |
 
-On the docs page, click **Authorize** and paste a token to try protected endpoints.
+Errors use `{"error": {"code": "...", "message": "..."}}`.
 
-## Required endpoints
+## Trying the flow
 
-- `POST /api/orders` (with an `Idempotency-Key` header)
-- `POST /api/orders/:id/status`
-- `GET /api/orders/:id` (order JSON includes `id`, `status`, `total`)
-- `GET /api/orders/:id/track` (SSE), or a documented WebSocket channel
-- `POST /api/riders/:id/location`
-- `GET /api/riders/:id/offers`
-- `POST /api/riders/:id/offers/:offerId/accept`
-- `POST /api/payments/webhook`
-- `POST /api/support/ask`
-- `POST /api/eval/actors` (enabled by env flag)
+With the app running locally, in PowerShell:
+
+```powershell
+$env:PAYMENT_WEBHOOK_SECRET="<the secret the app uses>"
+.\scripts\demo.ps1      # one order from creation to delivery, with live tracking
+.\scripts\pay.ps1 -OrderId "<id>" -Amount 500   # one signed payment
+```
+
+## Tests and simulator
+
+```bash
+docker compose up -d
+./mvnw test                      # includes the dispatch race tests
+java scripts/Simulator.java      # 200 orders, 100 moving riders; app must be running
+```
 
 ## Feature status
 
-| Requirement | Status |
-|---|---|
-| M1 Auth and roles, validation, one error format | In progress |
-| M2 Order state machine, idempotent order creation | Not started |
-| M3 Rider locations, offline after 60 seconds | Not started |
-| M4 Dispatch with 30 second accept window | Not started |
-| M5 Live tracking with ETA | Not started |
-| M6 Signed, idempotent payment webhook | Not started |
-| M7 AI support and delay reasons | Not started |
-| G1 Integration tests for dispatch races | Not started |
-| G2 Simulator: 200 orders, 100 moving riders | Not started |
-| Bonus: batching, surge-aware assignment, rate limiting | Not started |
+| Requirement | Status | How it was checked |
+|---|---|---|
+| M1 Auth, roles, validation, one error format | Built | Manual tests, unit test |
+| M2 State machine, idempotent order creation | Built | Manual tests, unit test, simulator |
+| M3 Rider locations, offline after 60 seconds | Built | Manual tests, simulator |
+| M4 Dispatch with 30 second accept window | Built | Race tests, simulator |
+| M5 Live tracking with ETA | Built | Demo script, ETA unit test |
+| M6 Signed, idempotent payment webhook | Built | Unit test, simulator |
+| M7 AI support and delay reasons | Built | Manual test, unit test |
+| G1 Integration tests for dispatch races | Built | `./mvnw test` passed locally |
+| G2 Simulator: 200 orders, 100 riders | Built | Passed locally |
+| Bonus: batching, surge-aware assignment, rate limiting | Not built | |
 
+The checks above were run on a development laptop.
 
-## Live tracking
+## AI Usage Log
 
-`GET /api/orders/:id/track` is a Server-Sent Events stream. Send `Authorization: Bearer <token>`.
-It emits an `update` event every second with `order_id`, `status`, `rider_id`, `rider_location` and `eta_seconds`,
-and closes when the order is delivered or cancelled.
+I used Claude as a development partner throughout the project to accelerate implementation, explore design approaches, generate initial implementations, and troubleshoot issues.
 
-```bash
-curl -N -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/orders/$ORDER_ID/track
-```
+### My role
 
-## AI support
+- Set up and configured the development environment
+- Defined the required features based on the problem statement
+- Reviewed and validated generated implementations against the requirements
+- Ran features through Swagger, API scripts, and integration tests
+- Investigated errors, applied fixes, and retested affected flows
+- Ran concurrency/race-condition tests and the order simulator
+- Verified dispatch, idempotency, payment, location, tracking, and AI-support flows
+- Deployed the application on Render and configured the required environment variables
+- Managed Git commits, pushes, and deployment iterations
+- Verified the final live deployment
 
-`POST /api/support/ask` with `{"question": "why is it late?", "order_id": "..."}` (`order_id` is optional).
-The model reads the order through one tool that takes no arguments. Status and delay reason always come
-from the database, and a rule-based answer is used if no model is available.
-Operations staff can list late orders and their reasons at `GET /api/admin/delays`.
+### Claude's role
+
+- Assisted with application code, tests, scripts, and configuration
+- Suggested architecture and implementation approaches
+- Assisted with debugging and troubleshooting
+- Helped identify edge cases and concurrency scenarios
+- Assisted with deployment guidance and documentation
+
+AI-generated implementations were reviewed and tested before being integrated into the project. I focused on understanding the important code paths, design decisions, concurrency controls, and failure scenarios rather than treating the generated code as a black box.
+
+### Runtime AI Support
+
+The `/api/support/ask` feature uses `openai/gpt-oss-20b` through Groq at runtime. The model receives order information through application tools, while order status and delay information are grounded in the application's data.
