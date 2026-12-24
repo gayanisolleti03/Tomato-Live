@@ -87,7 +87,8 @@ java scripts/Simulator.java      # 200 orders, 100 moving riders; app must be ru
 | G2 Simulator: 200 orders, 100 riders | Built | Passed locally |
 | Bonus: batching, surge-aware assignment, rate limiting | Not built | |
 
-The checks above were run on a development laptop.
+The checks above were run on a development laptop. The order flow from creation to delivery
+(payment, dispatch and accept included) was also run on the live link.
 
 ## AI Usage Log
 
