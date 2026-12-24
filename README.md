@@ -84,8 +84,9 @@ java scripts/Simulator.java      # 200 orders, 100 moving riders; app must be ru
 | M6 Signed, idempotent payment webhook | Built | Unit test, simulator |
 | M7 AI support and delay reasons | Built | Manual test, unit test |
 | G1 Integration tests for dispatch races | Built | `./mvnw test` passed locally |
-| G2 Simulator: 200 orders, 100 riders | Built | Passed locally |
-| Bonus: batching, surge-aware assignment, rate limiting | Not built | |
+| G2 Simulator: 300 orders, 100 riders | Built | Passed locally |
+| Bonus: rate limiting on login and AI support | Built | Manual test on live |
+| Bonus: batching, surge-aware assignment | Not built | |
 
 The checks above were run on a development laptop. The order flow from creation to delivery
 (payment, dispatch and accept included) was also run on the live link.

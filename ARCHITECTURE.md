@@ -84,4 +84,4 @@ The server checks that the user may see the order, then lets the model call `get
 
 ## Limits
 
-No rate limiting, refunds or order batching. Tracking assumes a single instance. At 50,000 orders a day, the next steps would be running several instances, sharing tracking updates between them, and load testing.
+Rate limiting covers only login and AI support. No refunds or order batching. Tracking assumes a single instance. At 50,000 orders a day, the next steps would be running several instances, sharing tracking updates between them, and load testing.
