@@ -91,8 +91,10 @@ public class TrackingService {
 
     private Update read(UUID orderId) {
         return jdbc.queryForObject(
-                "SELECT o.status, o.rider_id, o.created_at, o.delivery_lat, o.delivery_lng, u.lat, u.lng "
-                        + "FROM orders o JOIN users u ON u.id = o.restaurant_id WHERE o.id = ?",
+                "SELECT o.status, o.rider_id, o.created_at, coalesce(o.delivery_lat, c.lat) AS delivery_lat, "
+        + "coalesce(o.delivery_lng, c.lng) AS delivery_lng, u.lat, u.lng "
+        + "FROM orders o JOIN users u ON u.id = o.restaurant_id "
+        + "JOIN users c ON c.id = o.customer_id WHERE o.id = ?",
                 (rs, n) -> {
                     String status = rs.getString("status");
                     UUID riderId = rs.getObject("rider_id", UUID.class);
