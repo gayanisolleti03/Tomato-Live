@@ -33,6 +33,8 @@ Use `POST /api/auth/login`. These are public demo accounts.
 | Restaurant | restaurant@demo.tomato.live | DemoPass123! |
 | Rider | rider@demo.tomato.live | DemoPass123! |
 
+These accounts exist on the live deployment only. For local runs, register your own with `POST /api/auth/register`.
+
 `POST /api/eval/actors` also creates test users with tokens.
 
 ## Endpoints
@@ -69,7 +71,7 @@ $env:PAYMENT_WEBHOOK_SECRET="<the secret the app uses>"
 ```bash
 docker compose up -d
 ./mvnw test                      # includes the dispatch race tests
-java scripts/Simulator.java      # 200 orders, 100 moving riders; app must be running
+java scripts/Simulator.java      # 300 orders, 100 moving riders; app must be running
 ```
 
 ## Feature status

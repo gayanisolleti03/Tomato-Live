@@ -28,7 +28,7 @@ class LlmClient {
     private static final Logger log = LoggerFactory.getLogger(LlmClient.class);
     private static final String TOOL = "get_order";
     private static final Pattern STATUS_WORD =
-            Pattern.compile("\\b(PLACED|ACCEPTED|READY|PICKED_UP|DELIVERED|CANCELLED)\\b");
+                        Pattern.compile("(?i)\\b(placed|accepted|ready|picked[ _]up|delivered|cancelled)\\b");
     private static final String SYSTEM = """
             You are the support assistant of a food delivery app. Always call get_order first.
             Answer only from its result, in at most three short sentences.
@@ -80,7 +80,8 @@ class LlmClient {
             String text = chat(messages).path("content").asString("").trim();
             var mentioned = STATUS_WORD.matcher(text);
             while (mentioned.find()) {
-                if (!mentioned.group().equals(facts.status())) {
+                                String said = mentioned.group().toUpperCase(java.util.Locale.ROOT).replace(' ', '_');
+                if (!said.equals(facts.status())) {
                     return Optional.empty(); // claims a status the order does not have
                 }
             }
